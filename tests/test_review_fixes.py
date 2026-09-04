@@ -2,16 +2,16 @@
 Regression tests for the external-review fixes (stages 1-4).
 
 Covers:
-  1. EXP3-IX estimator — the two-route switching scenario recovers
+  1. EXP3-IX estimator: the two-route switching scenario recovers
      (the pre-fix gain r * p_hat locked in forever).
-  2. EXP3 weight renormalization — no cap saturation.
-  3. Leverage field — analytic dP/dS and dpi/dS match finite differences,
+  2. EXP3 weight renormalization: no cap saturation.
+  3. Leverage field: analytic dP/dS and dpi/dS match finite differences,
      including the softplus floor gate; singleton rows have zero leverage.
-  4. Injectable RNG — reproducible, isolated from the global stream.
-  5. Sponsorship decay tick semantics — per time-step, not per agent-step.
+  4. Injectable RNG: reproducible, isolated from the global stream.
+  5. Sponsorship decay tick semantics: per time-step, not per agent-step.
   6. simulate_batch honors a custom feedback_fn.
   7. Vectorized transition_entropy matches the row-wise definition.
-  8. TV mixing-time estimator — periodic honesty and known chains.
+  8. TV mixing-time estimator: periodic honesty and known chains.
 """
 
 import numpy as np
@@ -305,7 +305,7 @@ class TestDiagnostics:
         assert t >= 1
 
     def test_tv_mixing_inf_for_periodic_chain(self):
-        """A pure 2-cycle never converges in TV — inf is the honest answer."""
+        """A pure 2-cycle never converges in TV: inf is the honest answer."""
         nodes = {"a": np.array([0.0]), "b": np.array([0.0])}
         edges = [("a", "b", 1.0), ("b", "a", 1.0)]
         topo = topology_from_edges(nodes=nodes, edges=edges, undirected=False)

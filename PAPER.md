@@ -67,5 +67,5 @@ is selected, and a route that remains chosen after the environment changes is ob
 
 We treat the Dynamic Circulator as the first in a series. This object fixes the topology and asks what interventions can do; the next lets the topology itself change, expressing self-modifying structure rigorously via typed rules under stochastic events. Both are unified under the objective of simulating "circulation that shapes circulation".
 
-— SyberLabs, August 2026
+: SyberLabs, August 2026
 

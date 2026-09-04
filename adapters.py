@@ -1,12 +1,12 @@
 """
-Domain Adapters — Pluggable Topology Definitions
+Domain Adapters: Pluggable Topology Definitions
 ==================================================
 Each DomainAdapter encapsulates everything needed to instantiate a kernel
 for a specific real-world environment: node features, edge structure,
 semantic labels for features and intents, and display configuration.
 
 Adding a new domain requires only adding a DomainAdapter instance to
-ADAPTERS below — no changes to kernel.py or api.py needed.
+ADAPTERS below: no changes to kernel.py or api.py needed.
 """
 
 from dataclasses import dataclass, field
@@ -498,7 +498,7 @@ SOCIAL_MEDIA = DomainAdapter(
 )
 
 # ---------------------------------------------------------------------------
-# Registry — single source of truth for all adapters
+# Registry: single source of truth for all adapters
 # ---------------------------------------------------------------------------
 
 ADAPTERS: dict[str, DomainAdapter] = {

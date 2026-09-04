@@ -250,7 +250,7 @@ class TestAgentStep:
         assert not np.allclose(agent.telemetry, tel_before)
 
     def test_directed_terminal_node_stays(self, directed_topo):
-        """Node C in directed chain has no outbound edges — agent should stay."""
+        """Node C in directed chain has no outbound edges: agent should stay."""
         kern = DynamicTopologyKernel(directed_topo, temperature=1.0, feedback_noise=0.0)
         agent = AgentState(telemetry=np.array([0.5, 0.5]), position=2)  # C
         node, _ = kern.step(agent)

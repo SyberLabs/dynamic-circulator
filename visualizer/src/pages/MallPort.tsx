@@ -104,7 +104,7 @@ const MallPort: React.FC = () => {
           setDemoDist(initialDist);
         }
 
-        // Open WebSocket only now — topology & groups are both ready
+        // Open WebSocket only now: topology & groups are both ready
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsUrl = `${protocol}//${window.location.host}/api/mall/stream`;
         const ws = new WebSocket(wsUrl);
@@ -141,7 +141,7 @@ const MallPort: React.FC = () => {
       wsRef.current?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);  // run once on mount — totalAgents/temperature captured via closure for the first send only
+  }, []);  // run once on mount: totalAgents/temperature captured via closure for the first send only
 
   // ── Sync controls → WebSocket on any change ───────────────────────────────
   // BUG-6 FIX: use deriveSponsorTarget instead of hard-coded N-1
