@@ -22,7 +22,7 @@ from session import (
 
 
 # ---------------------------------------------------------------------------
-# Global state: built from adapters
+# Global state — built from adapters
 # ---------------------------------------------------------------------------
 
 session_manager = SessionManager()
@@ -74,7 +74,7 @@ def _topology_payload(state: SessionState, status: str | None = None) -> dict:
 _sync_default_globals()
 
 # ---------------------------------------------------------------------------
-# Connection registry: maps websocket → asyncio.Queue for backpressure
+# Connection registry — maps websocket → asyncio.Queue for backpressure
 # BUG-3 FIX: each client gets its own bounded queue; slow clients are dropped
 #            rather than stalling the broadcast loop or accumulating messages.
 # ---------------------------------------------------------------------------
@@ -103,14 +103,14 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
-# Simulation loop: produces ticks, places them on each client's queue
+# Simulation loop — produces ticks, places them on each client's queue
 # BUG-3 FIX: tick loop is decoupled from the send loop.  If a client queue is
 #            full we simply skip that frame (drop) rather than blocking.
 # BUG-4 FIX: we snapshot `sim` at the top of every tick so that a concurrent
 #            K-change swap in the WS handler doesn't cause a torn read.
 # ---------------------------------------------------------------------------
 
-# Shared "latest stats" slot: the broadcast loop reads this
+# Shared "latest stats" slot — the broadcast loop reads this
 _latest_stats: dict[str, dict] = {}
 _stats_event = asyncio.Event()
 
@@ -148,7 +148,7 @@ async def _broadcast_loop():
                     continue
                 q.put_nowait(stats)    # non-blocking; drops if queue is full
             except asyncio.QueueFull:
-                pass                   # slow client: skip this frame
+                pass                   # slow client — skip this frame
             except Exception:
                 dead.append(ws)
         for ws in dead:
@@ -328,7 +328,7 @@ def export_report(request: Request, format: str = "json", reset: bool = False):
         output = io.StringIO()
         writer = csv.writer(output)
 
-        writer.writerow(["# Dynamic Topology Kernel: Simulation Report"])
+        writer.writerow(["# Dynamic Topology Kernel — Simulation Report"])
         writer.writerow(["# Topology",   snapshot["topology"]["labels"]])
         writer.writerow(["# Ticks",      snapshot["simulation"]["tick_count"]])
         writer.writerow(["# Agents (K)", snapshot["simulation"]["K"]])
@@ -374,7 +374,7 @@ def reset_analytics(request: Request):
     return {"status": "ok", "message": "Analytics counters reset."}
 
 # ---------------------------------------------------------------------------
-# WebSocket: Population stream
+# WebSocket — Population stream
 # BUG-3 FIX: client reads from its own bounded queue; the tick loop never
 #            blocks on a slow send.
 # BUG-4 FIX: K-change rebuilds sim atomically, then re-registers the queue.

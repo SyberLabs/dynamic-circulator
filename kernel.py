@@ -1,5 +1,5 @@
 """
-Dynamic Topology Engine: Universal Routing Kernel
+Dynamic Topology Engine — Universal Routing Kernel
 ===================================================
 A fully vectorized, application-agnostic routing kernel for non-stationary
 Markov processes over weighted graphs.
@@ -23,7 +23,7 @@ The transition probability matrix P is obtained by row-wise softmax
 over −W/τ, with non-edges masked to −∞ so exp(−∞)=0.
 
 Design principles:
-    1. Zero Python loops in the hot path: everything is NumPy broadcast.
+    1. Zero Python loops in the hot path — everything is NumPy broadcast.
     2. β is a tensor (N×N), not a scalar. Sponsors bid per-edge.
     3. Environment writes back into telemetry via a feedback operator
        with entropy injection to prevent telemetry lock-in.
@@ -48,9 +48,9 @@ from typing import Optional, Callable
 @dataclass
 class Topology:
     """Static structure of the environment."""
-    node_features: np.ndarray       # (N, F): feature matrix
-    distance_matrix: np.ndarray     # (N, N): base traversal costs
-    labels: list[str]               # length N: human-readable names
+    node_features: np.ndarray       # (N, F) — feature matrix
+    distance_matrix: np.ndarray     # (N, N) — base traversal costs
+    labels: list[str]               # length N — human-readable names
     adjacency_mask: np.ndarray = field(init=False)  # (N, N) bool
 
     def __post_init__(self):
@@ -72,7 +72,7 @@ class Topology:
 @dataclass
 class AgentState:
     """Mutable state of a single agent traversing the topology."""
-    telemetry: np.ndarray           # (F,): current desire/intent vector
+    telemetry: np.ndarray           # (F,) — current desire/intent vector
     position: int                   # index into Topology.labels
     history: list[int] = field(default_factory=list)
     step_count: int = 0
@@ -186,7 +186,7 @@ class DynamicTopologyKernel:
             drive transition_matrix_batch directly must call tick_decay()
             once per tick.
 
-            At 0.0 (default), no decay: sponsorships are permanent.
+            At 0.0 (default), no decay — sponsorships are permanent.
             At 0.01, a sponsorship halves in ~69 steps.
         rng : np.random.Generator or None
             Random source for transition sampling and feedback noise.
@@ -224,7 +224,7 @@ class DynamicTopologyKernel:
                 raise ValueError(
                     f"beta must be scalar, (N,), or (N,N). Got shape {beta.shape}"
                 )
-        # Snapshot at-init baseline: decay targets the *delta* above this.
+        # Snapshot at-init baseline — decay targets the *delta* above this.
         self._beta_baseline = self._beta.copy()
 
         # --- Per-node baseline bias ---
@@ -265,7 +265,7 @@ class DynamicTopologyKernel:
             self._feedback_fn = self._default_feedback
             self._custom_feedback = False
 
-        # --- Preference-memory update law (Axis 5): opt-in, off by default ---
+        # --- Preference-memory update law (Axis 5) — opt-in, off by default ---
         self._memory_law: Optional[dict] = None
         self._reward_expectation: Optional[np.ndarray] = None
         self._last_eta_effective: Optional[np.ndarray] = None
@@ -279,7 +279,7 @@ class DynamicTopologyKernel:
         self._last_edge_policy_reliability: Optional[np.ndarray] = None
 
     # -------------------------------------------------------------------
-    # Soft floor: smooth alternative to hard clipping
+    # Soft floor — smooth alternative to hard clipping
     # -------------------------------------------------------------------
 
     def _soft_floor(self, W: np.ndarray) -> np.ndarray:
@@ -293,7 +293,7 @@ class DynamicTopologyKernel:
         Transition around x = floor is smooth, preserving gradients.
 
         DOCUMENTED NONLINEARITY: because the floor is applied before the
-        row softmax, it breaks softmax shift-invariance: a uniform shift
+        row softmax, it breaks softmax shift-invariance — a uniform shift
         of a row's weights changes post-floor differences. The derivative
         of the floored weight wrt the raw weight is sigmoid(k (W - floor)),
         so intervention efficiency decays smoothly to zero once
@@ -689,7 +689,7 @@ class DynamicTopologyKernel:
         )
 
     # -------------------------------------------------------------------
-    # Core computation: fully vectorized, zero loops
+    # Core computation — fully vectorized, zero loops
     # -------------------------------------------------------------------
 
     def transition_matrix(
@@ -769,7 +769,7 @@ class DynamicTopologyKernel:
         return max(self.temperature, 1e-8)
 
     # -------------------------------------------------------------------
-    # Batched transition matrix: K agents simultaneously
+    # Batched transition matrix — K agents simultaneously
     # -------------------------------------------------------------------
 
     def transition_matrix_batch(
@@ -846,7 +846,7 @@ class DynamicTopologyKernel:
     # -------------------------------------------------------------------
 
     # -------------------------------------------------------------------
-    # Random source: instance Generator when injected, legacy global
+    # Random source — instance Generator when injected, legacy global
     # np.random otherwise (preserves np.random.seed-based workflows)
     # -------------------------------------------------------------------
 
@@ -956,7 +956,7 @@ class DynamicTopologyKernel:
         return agent.history
 
     # -------------------------------------------------------------------
-    # Batch simulation: fully vectorized
+    # Batch simulation — fully vectorized
     # -------------------------------------------------------------------
 
     def simulate_batch(
@@ -1008,13 +1008,13 @@ class DynamicTopologyKernel:
             if self._custom_feedback:
                 # A user-supplied feedback_fn must be honored in batch mode
                 # too; it owns its noise/normalization, same contract as
-                # step(). Per-agent call: correctness over vectorization.
+                # step(). Per-agent call — correctness over vectorization.
                 for k in range(K):
                     telemetries[k] = self._feedback_fn(
                         telemetries[k], visited_features[k]
                     )
             else:
-                # Default feedback: fully vectorized EMA + noise + renorm
+                # Default feedback — fully vectorized EMA + noise + renorm
                 lam = self.feedback_rate
                 telemetries = (1.0 - lam) * telemetries + lam * visited_features
                 if self._feedback_noise > 0:
@@ -1034,7 +1034,7 @@ class DynamicTopologyKernel:
         return paths
 
     # -------------------------------------------------------------------
-    # Effective-topology rewriting: activate / prune edges over a fixed
+    # Effective-topology rewriting — activate / prune edges over a fixed
     # physical substrate. The graph is derived from the distance matrix
     # (0 < D_ij < inf => edge), so toggling an edge is a local update to
     # D, the adjacency mask, and the softmax -inf mask. This is the minimal
@@ -1087,7 +1087,7 @@ class DynamicTopologyKernel:
         return bool(self.topo.adjacency_mask[from_idx, to_idx])
 
     # -------------------------------------------------------------------
-    # Sponsor API: mutate the beta tensor at runtime
+    # Sponsor API — mutate the beta tensor at runtime
     # -------------------------------------------------------------------
 
     def sponsor_edge(
@@ -1118,7 +1118,7 @@ class DynamicTopologyKernel:
         self._beta[edge_mask] = value
 
     # -------------------------------------------------------------------
-    # Sponsor friction API: alignment-independent traversal cost reduction
+    # Sponsor friction API — alignment-independent traversal cost reduction
     # -------------------------------------------------------------------
 
     def sponsor_edge_friction(
@@ -1167,7 +1167,7 @@ class DynamicTopologyKernel:
             self._sponsor_friction[:, to_idx] = 0.0
 
     # -------------------------------------------------------------------
-    # Edge-learning potential (DTE-native UCB): opt-in
+    # Edge-learning potential (DTE-native UCB) — opt-in
     #
     # This layer internalizes a no-regret idea without replacing the DTE
     # topology. Each admissible edge can carry a reward estimate and an
@@ -1511,7 +1511,7 @@ class DynamicTopologyKernel:
         }
 
     # -------------------------------------------------------------------
-    # Preference-memory update law (Axis 5): opt-in
+    # Preference-memory update law (Axis 5) — opt-in
     #
     # Promoted from the design-space program (DTE_DESIGN_SPACE_REPORT.md,
     # DTE_DESIGN_SPACE_SECOND_PASS_REPORT.md). Stated reason: stale lock-in
@@ -1540,11 +1540,11 @@ class DynamicTopologyKernel:
 
         Modes
         -----
-        static       : no endogenous update (DEFAULT: kernel behaves as
+        static       : no endogenous update (DEFAULT — kernel behaves as
                        before; sponsorship changes only via the sponsor API).
         traffic      : delta_{t+1} = (1-eta)*delta_t + rho*traffic
                        (pheromone-style; reinforces visited edges regardless
-                       of outcome: note the design-space result that this
+                       of outcome — note the design-space result that this
                        lowers the unrecovered-lock-in threshold ~5x).
         reward_gated : delta_{t+1} = (1-eta)*delta_t
                        + rho*traffic*node_reward[dest]
@@ -1794,7 +1794,7 @@ class DynamicTopologyKernel:
         }
 
     # -------------------------------------------------------------------
-    # Node bias API: control baseline attractiveness
+    # Node bias API — control baseline attractiveness
     # -------------------------------------------------------------------
 
     def set_node_bias(self, node_idx: int, bias: float) -> None:
@@ -1907,7 +1907,7 @@ class DynamicTopologyKernel:
         method="tv" (default)
             Exact total-variation decay from the worst-case deterministic
             start:  t_mix = min{ t : max_i TV(P^t(i, .), pi) <= threshold }.
-            Valid for non-reversible chains, which these generally are:
+            Valid for non-reversible chains — which these generally are:
             flow_diagnostic measures nonzero irreversible edge current on
             the same matrices. Returns inf if the threshold is not reached
             within `horizon` steps; genuinely periodic or reducible chains
@@ -2036,7 +2036,7 @@ class DynamicTopologyKernel:
         return pi / total
 
     # -------------------------------------------------------------------
-    # Intervention leverage field: the continuous form of the
+    # Intervention leverage field — the continuous form of the
     # choice-point principle (Proposition 1 is the P_ij -> 1 limit)
     # -------------------------------------------------------------------
 
@@ -2077,7 +2077,7 @@ class DynamicTopologyKernel:
 
         P_ij(1-P_ij) is the Bernoulli variance of the edge under softmax;
         the sigmoid factor is the softplus floor gate (below the floor,
-        further sponsorship has vanishing effect: dropping this factor
+        further sponsorship has vanishing effect — dropping this factor
         overestimates leverage on heavily sponsored edges by orders of
         magnitude). The choice-point invariance proposition is the
         P_ij -> 1 limit, where L_ij -> 0: an intervention on the only
@@ -2154,7 +2154,7 @@ class DynamicTopologyKernel:
         return np.where(self.topo.adjacency_mask[:, :, np.newaxis], G, 0.0)
 
     # -------------------------------------------------------------------
-    # Controllability of circulation: the reachable set of stationary
+    # Controllability of circulation — the reachable set of stationary
     # shifts under budgeted edge interventions. J is the discrete
     # control-input operator; choice-point invariance is its zero columns.
     # -------------------------------------------------------------------
@@ -2214,7 +2214,7 @@ class DynamicTopologyKernel:
         Stationary-response Gram matrix W_c = J J^T of the frozen-telemetry
         chain. (Named to avoid confusion with the classical LTI controllability
         Gramian, which describes temporal reachability of a dynamical system;
-        this is a static equilibrium-response object: the Gram matrix of the
+        this is a static equilibrium-response object — the Gram matrix of the
         leverage columns, whose range is the first-order reachable set.)
 
         W_c is symmetric PSD and acts on the simplex tangent T. Its
@@ -2504,7 +2504,7 @@ def topology_from_edges(
     edges : list of (label_a, label_b, base_distance)
     undirected : bool, default True
         If True, edges are mirrored: (A→B) also creates (B→A) with the
-        same cost. If False, edges are one-way as specified: enabling
+        same cost. If False, edges are one-way as specified — enabling
         directed topologies (one-way corridors, escalators, pipelines,
         supply chains where back-flow is physically impossible).
     """
@@ -2635,6 +2635,6 @@ if __name__ == "__main__":
         print(f"  {label:20s} {row_str}")
 
 
-# Public brand alias: the package is presented as the "Dynamic Circulator".
+# Public brand alias — the package is presented as the "Dynamic Circulator".
 # The class name is retained for API/test stability.
 DynamicCirculator = DynamicTopologyKernel

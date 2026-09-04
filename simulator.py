@@ -79,7 +79,7 @@ class PopulationSimulator:
         }
 
     # ─────────────────────────────────────────────────────────────────────────
-    # Random source: instance Generator when injected, legacy global otherwise
+    # Random source — instance Generator when injected, legacy global otherwise
     # ─────────────────────────────────────────────────────────────────────────
 
     def _draw_randint(self, lo: int, hi: int, size: int) -> np.ndarray:
@@ -351,7 +351,7 @@ class PopulationSimulator:
                 )
             elif np.any(isolated):
                 # Isolated but not a structural sink (e.g. self-loop only)
-                #: just stay in place
+                # — just stay in place
                 next_nodes[isolated] = current_nodes_batch[isolated]
 
             # Only move agents that actually chose a different node

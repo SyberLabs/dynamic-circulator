@@ -393,7 +393,7 @@ interface CityPanelProps {
 }
 
 const CityPanel: React.FC<CityPanelProps> = ({ cityKey, title, subtitle, state, graphRef, color }) => {
-  // ── Live sim data lives in a ref: updating it never restarts the D3 layout ──
+  // ── Live sim data lives in a ref — updating it never restarts the D3 layout ──
   const simRef = useRef<SimState | null>(null);
   useEffect(() => {
     simRef.current = state.sim;
@@ -424,7 +424,7 @@ const CityPanel: React.FC<CityPanelProps> = ({ cityKey, title, subtitle, state, 
     return { nodes, links };
   }, [state.topology]); // ← sim intentionally excluded
 
-  // ── Canvas painter: reads from simRef, called every animation frame ──────────
+  // ── Canvas painter — reads from simRef, called every animation frame ──────────
   const paintNode = useCallback((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
     const counts = simRef.current?.node_counts;
     const maxCount = counts ? Math.max(...counts, 1) : 1;
@@ -451,9 +451,9 @@ const CityPanel: React.FC<CityPanelProps> = ({ cityKey, title, subtitle, state, 
     ctx.font = `500 ${10 / globalScale}px JetBrains Mono`;
     ctx.fillStyle = count > 0 ? '#34d399' : '#7a82a0';
     ctx.fillText(String(count), node.x, node.y + radius + 6 / globalScale);
-  }, [color]); // stable: sim reads via ref
+  }, [color]); // stable — sim reads via ref
 
-  // ── Link width: reads from simRef, never causes graph reset ─────────────────
+  // ── Link width — reads from simRef, never causes graph reset ─────────────────
   const getLinkWidth = useCallback((link: any) => {
     const ec = simRef.current?.edge_counts;
     if (!ec) return 1;
