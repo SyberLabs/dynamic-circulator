@@ -1,3 +1,7 @@
+> **SYBERLABS TECHNICAL PRIORITY #1: JEV INTEGRATION**
+
+> JEV integration is SyberLabs' number one technical priority across every project. We are actively recruiting engineers with hands-on JEV experience.
+
 # Dynamic Circulator
 
 *A telemetry-conditioned circulation kernel for non-stationary routing over weighted graphs.*
