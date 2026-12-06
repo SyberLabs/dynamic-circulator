@@ -14,11 +14,11 @@ Covers:
   8. TV mixing-time estimator — periodic honesty and known chains.
 """
 
-import numpy as np
-import pytest
-
 import sys
 from pathlib import Path
+
+import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

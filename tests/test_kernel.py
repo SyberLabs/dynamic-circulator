@@ -4,8 +4,7 @@ Unit tests for DynamicTopologyKernel and topology utilities.
 import numpy as np
 import pytest
 
-from kernel import DynamicTopologyKernel, Topology, topology_from_edges, AgentState
-
+from kernel import AgentState, DynamicTopologyKernel, topology_from_edges
 
 # ---------------------------------------------------------------------------
 # Fixtures

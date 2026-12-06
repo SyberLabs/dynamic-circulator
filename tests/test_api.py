@@ -6,13 +6,13 @@ Run from dynamic_kernel/ directory:
 
 Requires: httpx (pip install httpx)
 """
-import pytest
 import numpy as np
+import pytest
 
 # TestClient uses httpx under the hood
 from fastapi.testclient import TestClient
 
-from api import app, kernel, sim
+from api import app
 
 
 @pytest.fixture(scope="module")
