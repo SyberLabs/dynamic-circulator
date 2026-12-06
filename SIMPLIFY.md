@@ -34,14 +34,14 @@ were deduplicated rather than removed.
 
 | Function | Before | After |
 |---|---|---|
-| `_edge_learning_potential` | 26 | `_EdgeLearner.potential` 3 |
-| `configure_edge_learning` | 25 | 2 (+ `_validate_edge_learning` 8) |
-| `edge_learning_step` | 20 | 4 |
-| `api.mall_stream` | 20 | 2 (+ `apply_controls` 4) |
+| `_edge_learning_potential` | 26 | `_EdgeLearner.potential` 4 |
+| `configure_edge_learning` | 25 | 5 (+ `_validate_edge_learning` 8) |
+| `edge_learning_step` | 20 | 5 |
+| `api.mall_stream` | 20 | 4 (+ `apply_controls` 4) |
 | `MallPort` | 19 | split; max 7 (`MallSidebar`) |
 | `memory_law_step` | 15 | 8 |
 | `_edge_learning_uncertainty` | 14 | 2 |
-| `post_diagnostic` | 11 | 3 |
+| `post_diagnostic` | 11 | 4 |
 
 ## Verified
 
