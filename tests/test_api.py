@@ -236,6 +236,12 @@ class TestDiagnostic:
         r = client.post("/api/diagnostic", json=payload)
         assert r.status_code == 400
 
+    def test_ragged_beta_400(self, client):
+        payload = self._mall_payload()
+        payload["beta"] = [[1.0], [1.0, 2.0]]  # rows of different length
+        r = client.post("/api/diagnostic", json=payload)
+        assert r.status_code == 400
+
 
 # ---------------------------------------------------------------------------
 # GET /api/export

@@ -161,8 +161,11 @@ def post_diagnostic(req: DiagnosticRequest, request: Request) -> dict[str, objec
               "sponsor_friction": (req.sponsor_friction, (N, N)), "node_bias": (req.node_bias, (N,))}
     arrays = {}
     for name, (value, shape) in shapes.items():
-        arr = np.array(value, dtype=np.float64)
-        if arr.shape != shape:
+        try:
+            arr = np.array(value, dtype=np.float64)
+        except ValueError:  # ragged rows
+            arr = None
+        if arr is None or arr.shape != shape:
             raise HTTPException(400, detail=f"{name} must have shape {shape}")
         arrays[name] = arr
     kern.temperature = max(req.temperature, 1e-8)

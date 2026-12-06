@@ -242,8 +242,13 @@ class _EdgeLearner:
         row_mass = traffic.sum(axis=1, keepdims=True)
         p_hat = np.where(row_mass > 0, traffic / np.maximum(row_mass, 1e-12), 0.0)
         gain = np.where(traffic > 0, realized / (p_hat + self.cfg.exp3_ix), 0.0)
-        nxt = np.where(self.mask, weight * np.exp(self.cfg.exp3_eta * gain), 0.0)
-        return np.where(self.mask, nxt / np.maximum(nxt.max(axis=1, keepdims=True), 1e-12), 0.0)
+        # Update and renormalize in log space so a large gain cannot overflow to inf/inf = NaN.
+        # Rows with no edges are all -inf; ignore the log(0) and -inf - -inf warnings they raise.
+        with np.errstate(divide="ignore", invalid="ignore"):
+            log_w = np.where(self.mask, np.log(weight) + self.cfg.exp3_eta * gain, -np.inf)
+            row_max = log_w.max(axis=1, keepdims=True)
+            shifted = np.where(np.isfinite(row_max), log_w - row_max, -np.inf)
+        return np.where(self.mask, np.exp(shifted), 0.0)
 
     def update(self, c: int, traffic: Array, realized: Array) -> None:
         prev, reward = self.count[c].copy(), self.reward[c]
