@@ -1,131 +1,54 @@
-"""
-Domain Adapters — Pluggable Topology Definitions
-==================================================
-Each DomainAdapter encapsulates everything needed to instantiate a kernel
-for a specific real-world environment: node features, edge structure,
-semantic labels for features and intents, and display configuration.
+"""Demo topologies. Add a domain by adding a DomainAdapter to ADAPTERS."""
 
-Adding a new domain requires only adding a DomainAdapter instance to
-ADAPTERS below — no changes to kernel.py or api.py needed.
-"""
+from dataclasses import dataclass
 
-from dataclasses import dataclass, field
-from typing import List, Tuple, Optional
 import numpy as np
 
-from kernel import DynamicTopologyKernel, Topology, topology_from_edges
+from kernel import DynamicTopologyKernel, topology_from_edges
 
 
-# ---------------------------------------------------------------------------
-# Adapter schema
-# ---------------------------------------------------------------------------
-
-@dataclass
+@dataclass(frozen=True)
 class DomainAdapter:
-    """
-    A self-describing topology definition.
+    """A named topology plus display metadata; node_biases None puts 0.3 on the first node."""
 
-    Attributes
-    ----------
-    key : str
-        Machine-readable identifier used in API calls.
-    name : str
-        Human-readable display name.
-    description : str
-        One-sentence description of the environment.
-    icon : str
-        Emoji for UI display.
-    accent : str
-        Hex color for UI theming.
-    undirected : bool
-        If True, all edges are bidirectional. If False, directed.
-    nodes : dict[str, list[float]]
-        Maps node label -> feature vector [f0, f1, f2].
-    edges : list[tuple[str, str, float]]
-        (source, target, base_distance) triples.
-    feature_labels : list[str]
-        Human-readable names for each feature dimension.
-        e.g. ["Fashion", "Food", "Tech"] or ["Speed", "Capacity", "Cost"]
-    intent_presets : dict[str, list[float]]
-        Named telemetry presets meaningful for this domain.
-        e.g. {"Fashion Shopper": [1,0,0], "Foodie": [0,1,0], ...}
-    node_bias_idx : int
-        Index of the entry node that gets a baseline attractiveness boost.
-    default_beta : float
-        Default morphing strength applied uniformly at init.
-    time_multiplier : float
-        Scales distance -> transit ticks in PopulationSimulator.
-    """
     key: str
     name: str
     description: str
     icon: str
     accent: str
     undirected: bool
-    nodes: dict
-    edges: List[Tuple]
-    feature_labels: List[str]
-    intent_presets: dict
-    node_bias_idx: int = 0
+    nodes: dict[str, list[float]]
+    edges: list[tuple[str, str, float]]
+    feature_labels: list[str]
+    intent_presets: dict[str, list[float]]
     default_beta: float = 5.0
     time_multiplier: float = 4.0
-    node_biases: Optional[dict] = None
-
-    @property
-    def N(self) -> int:
-        return len(self.nodes)
+    node_biases: dict[str, float] | None = None
 
     @property
     def F(self) -> int:
         return len(next(iter(self.nodes.values())))
 
-    def build_topology(self) -> Topology:
-        """Construct the Topology dataclass from this adapter's definition."""
-        nodes_np = {k: np.array(v, dtype=np.float64) for k, v in self.nodes.items()}
-        edges_typed = [(a, b, float(d)) for a, b, d in self.edges]
-        return topology_from_edges(nodes=nodes_np, edges=edges_typed,
-                                   undirected=self.undirected)
-
-    def build_kernel(self, **kwargs) -> DynamicTopologyKernel:
-        """
-        Instantiate a fully configured DynamicTopologyKernel from this adapter.
-
-        Any kwargs are forwarded to the kernel constructor, allowing callers
-        to override temperature, feedback_rate, sponsor_decay, etc.
-        """
-        topo = self.build_topology()
-        N = topo.N
-        node_bias = np.zeros(N)
-        if self.node_biases:
-            label_to_idx = {label: i for i, label in enumerate(topo.labels)}
-            for label, bias in self.node_biases.items():
-                if label in label_to_idx:
-                    node_bias[label_to_idx[label]] = float(bias)
-        else:
-            node_bias[self.node_bias_idx] = 0.3
-
-        defaults = dict(
-            topology=topo,
-            alpha=1.0,
-            beta=np.full((N, N), self.default_beta),
-            feedback_rate=0.15,
-            temperature=1.0,
-            feedback_noise=0.02,
-            node_bias=node_bias,
+    def build_kernel(self) -> DynamicTopologyKernel:
+        nodes = {k: np.array(v, dtype=np.float64) for k, v in self.nodes.items()}
+        edges = [(a, b, float(d)) for a, b, d in self.edges]
+        topo = topology_from_edges(nodes=nodes, edges=edges, undirected=self.undirected)
+        biases = {topo.labels[0]: 0.3} if self.node_biases is None else self.node_biases
+        node_bias = np.array([float(biases.get(label, 0.0)) for label in topo.labels])
+        return DynamicTopologyKernel(
+            topology=topo, alpha=1.0, beta=np.full((topo.N, topo.N), self.default_beta),
+            feedback_rate=0.15, temperature=1.0, feedback_noise=0.02, node_bias=node_bias,
         )
-        defaults.update(kwargs)
-        return DynamicTopologyKernel(**defaults)
 
-    def to_api_meta(self) -> dict:
-        """Serializable metadata for the /api/topology/presets endpoint."""
+    def to_api_meta(self) -> dict[str, object]:
         return {
-            "key":           self.key,
-            "name":          self.name,
-            "description":   self.description,
-            "icon":          self.icon,
-            "accent":        self.accent,
-            "undirected":    self.undirected,
-            "nodeCount":     self.N,
+            "key": self.key,
+            "name": self.name,
+            "description": self.description,
+            "icon": self.icon,
+            "accent": self.accent,
+            "undirected": self.undirected,
+            "nodeCount": len(self.nodes),
             "featureLabels": self.feature_labels,
             "intentPresets": self.intent_presets,
         }
@@ -370,7 +293,6 @@ RHIZOME_CITY = DomainAdapter(
         "Logistics": [0.0, 0.3, 0.0, 0.9],
         "Nightlife": [0.0, 0.4, 0.9, 0.2],
     },
-    node_biases={},
     time_multiplier=3.0,
 )
 
@@ -389,7 +311,6 @@ NEURAL_DENSE = DomainAdapter(
     feature_labels=["Type A", "Type B", "Type C", "Type D"],
     intent_presets={"Uniform": [0.25, 0.25, 0.25, 0.25]},
     default_beta=3.0,
-    node_biases={},
     time_multiplier=1.0,
 )
 
@@ -497,22 +418,6 @@ SOCIAL_MEDIA = DomainAdapter(
     time_multiplier=1.0,
 )
 
-# ---------------------------------------------------------------------------
-# Registry — single source of truth for all adapters
-# ---------------------------------------------------------------------------
-
 ADAPTERS: dict[str, DomainAdapter] = {
-    a.key: a for a in [
-        MALL, AIRPORT, MUSEUM, SUPPLY_CHAIN, WHEEL_CITY, RHIZOME_CITY,
-        NEURAL_DENSE, SOCIAL_MEDIA
-    ]
+    a.key: a for a in [MALL, AIRPORT, MUSEUM, SUPPLY_CHAIN, WHEEL_CITY, RHIZOME_CITY, NEURAL_DENSE, SOCIAL_MEDIA]
 }
-
-
-def get_adapter(key: str) -> DomainAdapter:
-    if key not in ADAPTERS:
-        raise KeyError(
-            f"Unknown adapter '{key}'. "
-            f"Available: {list(ADAPTERS.keys())}"
-        )
-    return ADAPTERS[key]

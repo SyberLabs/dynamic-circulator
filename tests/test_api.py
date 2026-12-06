@@ -6,13 +6,13 @@ Run from dynamic_kernel/ directory:
 
 Requires: httpx (pip install httpx)
 """
-import pytest
 import numpy as np
+import pytest
 
 # TestClient uses httpx under the hood
 from fastapi.testclient import TestClient
 
-from api import app, kernel, sim
+from api import app
 
 
 @pytest.fixture(scope="module")
@@ -233,6 +233,12 @@ class TestDiagnostic:
     def test_wrong_beta_shape_400(self, client):
         payload = self._mall_payload()
         payload["beta"] = [[5.0] * 3 for _ in range(3)]  # 3x3 instead of 5x5
+        r = client.post("/api/diagnostic", json=payload)
+        assert r.status_code == 400
+
+    def test_ragged_beta_400(self, client):
+        payload = self._mall_payload()
+        payload["beta"] = [[1.0], [1.0, 2.0]]  # rows of different length
         r = client.post("/api/diagnostic", json=payload)
         assert r.status_code == 400
 

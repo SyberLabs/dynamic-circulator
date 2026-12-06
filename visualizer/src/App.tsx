@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react';
 import { BrowserRouter as Router, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import BaseSystem from './pages/BaseSystem';
 import ComparePort from './pages/ComparePort';
@@ -5,7 +6,7 @@ import ControlHub from './pages/ControlHub';
 import MallPort from './pages/MallPort';
 import './index.css';
 
-const NavLayer = () => {
+const NavLayer = (): ReactElement | null => {
   const loc = useLocation();
   if (loc.pathname === '/') return null;
 
@@ -33,7 +34,7 @@ const NavLayer = () => {
   );
 };
 
-export default function App() {
+export default function App(): ReactElement {
   return (
     <Router>
       <NavLayer />

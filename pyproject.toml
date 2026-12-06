@@ -24,3 +24,34 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["visualizer"]
+
+[tool.ruff.lint]
+preview = true
+explicit-preview-rules = true
+select = ["E", "F", "I", "B", "SIM", "RET", "PIE", "UP", "C90", "ANN", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR1702"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 4
+max-branches = 8
+max-returns = 4
+max-statements = 30
+max-nested-blocks = 3
+
+[tool.ruff.lint.per-file-ignores]
+# Ratchet: the kernel and simulator keep their keyword-argument research constructors.
+"kernel.py" = ["PLR0913"]
+"simulator.py" = ["PLR0913"]
+# Ratchet: legacy unannotated tests (size limits relaxed for tests only).
+"tests/*" = ["ANN", "PLR0913", "PLR0915"]
+
+[tool.mypy]
+strict = true
+files = ["kernel.py", "simulator.py", "session.py", "adapters.py", "api.py"]

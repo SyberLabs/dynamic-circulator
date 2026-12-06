@@ -269,6 +269,18 @@ def test_exp3_edge_learning_increases_rewarded_edge_weight():
     assert state["potential"][0, 1] > state["potential"][0, 2]
 
 
+def test_exp3_weights_stay_finite_when_update_overflows():
+    kernel = make_kernel()
+    kernel.configure_edge_learning(mode="exp3", policy="arbitrated", exp3_eta=1.0, exp3_gamma=0.0)
+    traffic = np.zeros((3, 3))
+    traffic[0, 1] = 1.0
+    kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 10000.0, 0.0]))
+    weight = kernel.edge_learning_state()["edge_policy_weight"]
+    assert np.all(np.isfinite(weight))
+    assert weight[0, 1] == pytest.approx(1.0)
+    assert weight[0, 1] > weight[0, 2]
+
+
 def test_exp3_arbitration_shifts_toward_rewarded_policy_lane():
     kernel = make_kernel()
     telemetry = np.array([1.0, 0.0])
