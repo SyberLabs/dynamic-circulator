@@ -63,5 +63,6 @@ kept to what the code demonstrably does.
 ## Tests
 
 ```bash
-pytest tests/     # kernel, simulator, edge-learning, memory law, API surface
+ruff check . && mypy && pytest tests/     # lint (complexity 8), strict types, tests
+cd visualizer && npm run lint && npm run build
 ```
