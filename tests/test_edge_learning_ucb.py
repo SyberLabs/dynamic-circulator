@@ -16,6 +16,13 @@ def make_topo():
     )
 
 
+def edge_traffic(j=1, mass=1.0):
+    """Traffic on the single edge A -> node j."""
+    traffic = np.zeros((3, 3))
+    traffic[0, j] = mass
+    return traffic
+
+
 def make_kernel():
     return DynamicTopologyKernel(
         topology=make_topo(),
@@ -30,8 +37,7 @@ def test_edge_learning_static_by_default():
     kernel = make_kernel()
     telemetry = np.array([1.0, 0.0])
     before = kernel.transition_matrix(telemetry)
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 1.0
+    traffic = edge_traffic()
     assert kernel.edge_learning_step(traffic, node_reward=np.ones(3))["mode"] == "static"
     after = kernel.transition_matrix(telemetry)
     np.testing.assert_allclose(after, before)
@@ -48,8 +54,7 @@ def test_edge_learning_reward_potential_raises_rewarded_edge_probability():
         uncertainty_gain=0.0,
         initial_reward=0.0,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 10.0
+    traffic = edge_traffic(mass=10.0)
     kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 1.0, 0.0]))
     after = kernel.transition_matrix(telemetry)
     assert after[0, 1] > before[0, 1]
@@ -64,8 +69,7 @@ def test_edge_learning_ucb_bonus_prefers_under_sampled_edge():
         uncertainty_gain=1.0,
         ucb_c=1.0,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 20.0
+    traffic = edge_traffic(mass=20.0)
     kernel.edge_learning_step(traffic, node_reward=np.zeros(3))
     state = kernel.edge_learning_state()
     # A->C is admissible and unvisited, so it should carry a larger optimism
@@ -112,8 +116,7 @@ def test_contextual_ucb_keeps_separate_context_reward_estimates():
         uncertainty_gain=0.0,
         context_centroids=centroids,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 1.0
+    traffic = edge_traffic()
     kernel.edge_learning_step(
         traffic,
         node_reward=np.array([0.0, 1.0, 0.0]),
@@ -138,10 +141,7 @@ def test_contextual_ucb_transition_uses_active_telemetry_context():
         uncertainty_gain=0.0,
         context_centroids=centroids,
     )
-    traffic_b = np.zeros((3, 3))
-    traffic_c = np.zeros((3, 3))
-    traffic_b[0, 1] = 1.0
-    traffic_c[0, 2] = 1.0
+    traffic_b, traffic_c = edge_traffic(1), edge_traffic(2)
     kernel.edge_learning_step(
         traffic_b,
         node_reward=np.array([0.0, 1.0, 0.0]),
@@ -180,8 +180,7 @@ def test_arbitrated_ucb_can_be_disabled_by_zero_mix():
         policy_mix_min=0.0,
         policy_mix_max=0.0,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 10.0
+    traffic = edge_traffic(mass=10.0)
     kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 1.0, 0.0]))
     after = kernel.transition_matrix(telemetry)
     np.testing.assert_allclose(after, before)
@@ -202,8 +201,7 @@ def test_arbitrated_ucb_mixes_toward_under_sampled_edge_policy():
         policy_uncertainty_scale=0.01,
         policy_temperature=0.05,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 20.0
+    traffic = edge_traffic(mass=20.0)
     kernel.edge_learning_step(traffic, node_reward=np.zeros(3))
     after = kernel.transition_matrix(telemetry)
     state = kernel.edge_learning_state()
@@ -228,8 +226,7 @@ def test_reliability_gated_arbitration_reduces_mix_for_ambiguous_context():
         policy_reliability_floor=0.0,
         policy_reliability_scale=0.10,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 20.0
+    traffic = edge_traffic(mass=20.0)
     kernel.edge_learning_step(traffic, node_reward=np.zeros(3), context_index=0)
 
     kernel.transition_matrix(np.array([1.0, 0.0]))
@@ -260,8 +257,7 @@ def test_exp3_edge_learning_increases_rewarded_edge_weight():
         policy_uncertainty_scale=0.01,
         policy_temperature=1.0,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 1.0
+    traffic = edge_traffic()
     kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 1.0, 0.0]))
     state = kernel.edge_learning_state()
     assert state["mode"] == "exp3"
@@ -272,8 +268,7 @@ def test_exp3_edge_learning_increases_rewarded_edge_weight():
 def test_exp3_weights_stay_finite_when_update_overflows():
     kernel = make_kernel()
     kernel.configure_edge_learning(mode="exp3", policy="arbitrated", exp3_eta=1.0, exp3_gamma=0.0)
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 1.0
+    traffic = edge_traffic()
     kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 10000.0, 0.0]))
     weight = kernel.edge_learning_state()["edge_policy_weight"]
     assert np.all(np.isfinite(weight))
@@ -294,8 +289,7 @@ def test_exp3_arbitration_shifts_toward_rewarded_policy_lane():
         policy_uncertainty_scale=0.01,
         policy_temperature=1.0,
     )
-    traffic = np.zeros((3, 3))
-    traffic[0, 1] = 1.0
+    traffic = edge_traffic()
     kernel.edge_learning_step(traffic, node_reward=np.array([0.0, 1.0, 0.0]))
     after = kernel.transition_matrix(telemetry)
     state = kernel.edge_learning_state()

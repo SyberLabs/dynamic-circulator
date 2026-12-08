@@ -64,3 +64,33 @@ were deduplicated rather than removed.
 - Lint ratchet: `kernel.py`, `simulator.py` (PLR0913: keyword-argument research constructors); `tests/*` (no
   annotations yet); visualizer pages (`max-lines-per-function`).
 - `adapters.py` is mostly preset data (423 lines); moving presets to JSON would shrink code but is a product choice.
+
+## Round 3 (2026-12-08)
+
+Same counting command. Code LOC 4,692 → **4,667** (−25); cumulative 7,665 → 4,667, **1.64×**.
+Still under 2×, and it cannot get there without removing features.
+
+- `tests/conftest.py` (sys.path shim): **deleted**. It duplicated `pythonpath = ["."]` in
+  `pyproject.toml`; tests still pass from the repo root and from another directory.
+- Edge-learning tests: one `edge_traffic()` helper replaces ten copies of the same
+  zero-matrix-plus-one-edge setup.
+- `/api/diagnostic` bad-shape tests: three copies → one parameterised test (same three cases).
+- Looked for and not found: a second config loader, logger, HTTP client or store; kernel
+  helpers with one caller that are not public API; repeated visualizer graph setup (the
+  three `ForceGraph2D` views use different settings). `presets → JSON` was not done: it would
+  move ~330 lines from `.py` to `.json` without making anything simpler.
+
+Feature candidates (owner's call; not removed). Neither layer is reachable from the API,
+the visualizer or the README; each is kernel API used only by its own tests:
+
+| Candidate | Lines (code + its tests) |
+|---|---|
+| Edge learning (UCB / EXP3-IX, contextual, arbitrated): `EdgeLearning`, `_EdgeLearner`, `configure_edge_learning`, `edge_learning_step`/`_state`, `tests/test_edge_learning_ucb.py`, `TestExp3Estimator` | ~640 |
+| Preference-memory law: `MemoryLaw`, `configure_memory_law`, `memory_law_step`/`_state`, `opportunity_cost_diagnostic`, simulator hook, `tests/test_memory_law.py`, `tests/test_population_memory_loop.py` | ~420 |
+| `set_edge_active` (no test, no caller) | ~20 |
+
+Both layers together take the repo to about 3,600 lines, **about 2.1×**.
+
+Verified: `pytest` 104 passed before and after (same tests; the three 400 cases are now one
+parameterised test with three cases). `ruff check .` and `mypy` (strict) clean. Visualizer
+unchanged.
