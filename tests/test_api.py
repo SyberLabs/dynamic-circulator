@@ -224,22 +224,13 @@ class TestDiagnostic:
         np.testing.assert_allclose(current, -current.T, atol=1e-10)
         assert data["entropy_production"] >= -1e-10
 
-    def test_wrong_telemetry_length_400(self, client):
-        payload = self._mall_payload()
-        payload["telemetry"] = [1.0, 0.0]  # wrong length
-        r = client.post("/api/diagnostic", json=payload)
-        assert r.status_code == 400
-
-    def test_wrong_beta_shape_400(self, client):
-        payload = self._mall_payload()
-        payload["beta"] = [[5.0] * 3 for _ in range(3)]  # 3x3 instead of 5x5
-        r = client.post("/api/diagnostic", json=payload)
-        assert r.status_code == 400
-
-    def test_ragged_beta_400(self, client):
-        payload = self._mall_payload()
-        payload["beta"] = [[1.0], [1.0, 2.0]]  # rows of different length
-        r = client.post("/api/diagnostic", json=payload)
+    @pytest.mark.parametrize("field, bad", [
+        ("telemetry", [1.0, 0.0]),                    # wrong length
+        ("beta", [[5.0] * 3 for _ in range(3)]),      # 3x3 instead of 5x5
+        ("beta", [[1.0], [1.0, 2.0]]),                # rows of different length
+    ])
+    def test_bad_shape_400(self, client, field, bad):
+        r = client.post("/api/diagnostic", json={**self._mall_payload(), field: bad})
         assert r.status_code == 400
 
 
